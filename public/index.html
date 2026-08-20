@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Scribble Party - Word Guess Game</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd93d'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='16' font-weight='bold' fill='%23ff5a8a' text-anchor='middle'%3E%E2%9C%8F%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+    <div id="bg-cartoon" aria-hidden="true">
+        <span class="bg-emoji bg-cloud1">☁️</span>
+        <span class="bg-emoji bg-cloud2">☁️</span>
+        <span class="bg-emoji bg-sun">🌞</span>
+        <span class="bg-emoji bg-rainbow">🌈</span>
+        <span class="bg-emoji bg-crayon1">🖍️</span>
+        <span class="bg-emoji bg-crayon2">🖍️</span>
+        <span class="bg-emoji bg-pencil">✏️</span>
+        <span class="bg-emoji bg-star1">⭐</span>
+        <span class="bg-emoji bg-star2">🌟</span>
+        <span class="bg-emoji bg-balloon1">🎈</span>
+        <span class="bg-emoji bg-balloon2">🎈</span>
+    </div>
+
+    <div id="app" class="hidden">
+        <!-- ───────────── HOME ───────────── -->
+        <section id="home-screen" class="screen active">
+            <div class="cartoon-title">
+                <div class="title-emoji">🎨 ✏️ 🖍️</div>
+                <h1>Scribble <span>Party</span></h1>
+                <p class="tagline">Draw it. Guess it. Have fun!</p>
+            </div>
+            <div class="home-card card">
+                <label class="field">
+                    <span class="field-label">Your Nickname</span>
+                    <input id="input-name" type="text" maxlength="16" placeholder="Cool Kid" autocomplete="off" />
+                </label>
+                <div class="field">
+                    <span class="field-label">Pick your buddy</span>
+                    <div id="avatar-row" class="avatar-row"></div>
+                </div>
+                <div class="home-actions">
+                    <button id="btn-create" class="btn btn-big">Create a Room 🏠</button>
+                    <div class="or-divider"><span>or</span></div>
+                    <div class="join-row">
+                        <input id="input-room" type="text" maxlength="4" placeholder="CODE" autocomplete="off" />
+                        <button id="btn-join" class="btn btn-big btn-sky">Join ➜</button>
+                    </div>
+                </div>
+                <div id="home-error" class="error-msg"></div>
+                <div class="how-to">
+                    <h3>HOW TO PLAY</h3>
+                    <p>1. 🏠 Create a room or join one with a secret code.</p>
+                    <p>2. 🎨 One player draws a secret word on the big board.</p>
+                    <p>3. 💭 Everyone else types their guess in the chat.</p>
+                    <p>4. ⭐ Guess fast to earn points. Most points wins!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────── LOBBY ───────────── -->
+        <section id="lobby-screen" class="screen">
+            <div class="lobby-card card">
+                <div class="lobby-head">
+                    <h2>🎉 Lobby</h2>
+                    <div class="chip-row">
+                        <div class="room-chip">ROOM <b id="lobby-code">----</b></div>
+                        <button class="copy-btn" id="btn-copy-lobby" title="Copy room code">📋 Copy</button>
+                        <button class="copy-btn" id="btn-invite" title="Copy invite link">🔗 Invite</button>
+                    </div>
+                </div>
+                <p class="lobby-sub" id="lobby-sub">Waiting for players...</p>
+                <div id="lobby-players" class="lobby-players"></div>
+                <div id="category-row" class="chip-row category-row"></div>
+                <div class="chip-row rounds-wrap">
+                    <span class="rounds-label">Rounds:</span>
+                    <div id="rounds-row" class="chip-row rounds-row"></div>
+                </div>
+                <div class="lobby-actions">
+                    <button id="btn-start" class="btn btn-big">Let's Play! ▶</button>
+                    <button id="btn-leave-lobby" class="btn btn-sky">Leave</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────────── GAME ───────────── -->
+        <section id="game-screen" class="screen">
+            <header id="topbar">
+                <div class="top-left">
+                    <div class="chip-row">
+                        <div class="room-chip small">ROOM <b id="game-code">----</b></div>
+                        <button class="copy-btn tiny" id="btn-copy-game" title="Copy room code">📋</button>
+                    </div>
+                    <div class="round-label" id="round-label">ROUND 1 / 1</div>
+                </div>
+                <div class="top-center">
+                    <div id="word-banner" class="word-banner"></div>
+                    <div id="word-letters" class="word-letters hidden"></div>
+                    <div id="timer" class="timer">80</div>
+                </div>
+                <div class="top-right">
+                    <button id="btn-leave-game" class="btn btn-small btn-sky">Leave 🚪</button>
+                </div>
+            </header>
+
+            <aside id="players-panel">
+                <div class="panel-title">👫 Players</div>
+                <div id="player-list" class="player-list"></div>
+                <div class="panel-hint" id="panel-hint"></div>
+            </aside>
+
+            <div id="board-wrap">
+                <canvas id="board-canvas" width="1600" height="1000"></canvas>
+                <div class="board-frame"></div>
+            </div>
+
+            <aside id="chat-panel">
+                <div class="leaderboard" id="leaderboard">
+                    <div class="panel-title">🏆 Leaderboard</div>
+                    <div id="leaderboard-list" class="leaderboard-list"></div>
+                </div>
+                <div id="chat-messages" class="chat-messages"></div>
+                <form id="chat-form" autocomplete="off">
+                    <input id="chat-input" type="text" maxlength="200" placeholder="Guess the word or type a message..." />
+                    <button type="submit" class="chat-send" aria-label="Send">➤</button>
+                </form>
+            </aside>
+
+            <div id="toolbar">
+                <div class="tool-row">
+                    <button class="tool-btn active" data-tool="brush" title="Brush">✏️</button>
+                    <button class="tool-btn" data-tool="glow" title="Neon Glow">✨</button>
+                    <button class="tool-btn" data-tool="spray" title="Spray">💦</button>
+                    <button class="tool-btn" data-tool="stamp" title="Stamps">🖼️</button>
+                    <button class="tool-btn" data-tool="eraser" title="Eraser">🧽</button>
+                </div>
+                <div id="stamp-row" class="tool-row stamps hidden-stamp"></div>
+                <div class="tool-row sizes">
+                    <input id="size-slider" type="range" min="2" max="40" value="8" />
+                </div>
+                <div class="tool-row colors" id="color-row">
+                    <input id="color-picker" type="color" value="#ff5a8a" title="Custom color" />
+                </div>
+                <div class="tool-row">
+                    <button id="btn-undo" class="tool-btn" title="Undo">↩</button>
+                    <button id="btn-clear" class="tool-btn" title="Clear">🗑</button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ───────────── ROUND END ───────────── -->
+        <div id="round-end" class="overlay hidden">
+            <div class="overlay-card card">
+                <h2>🎉 Round Over!</h2>
+                <p class="reveal-word">The word was: <b id="round-end-word">_____</b></p>
+                <div id="round-end-correct" class="round-end-correct"></div>
+                <div class="round-end-rate" id="round-end-rate">
+                    <div class="rate-title">Rate this drawing</div>
+                    <div class="rate-btns">
+                        <button id="btn-like" class="rate-btn">👍 <span id="like-count">0</span></button>
+                        <button id="btn-dislike" class="rate-btn">👎 <span id="dislike-count">0</span></button>
+                    </div>
+                </div>
+                <div class="round-end-timer" id="round-end-timer">Next round in 6...</div>
+            </div>
+        </div>
+
+        <!-- ───────────── GAME OVER ───────────── -->
+        <div id="game-over" class="overlay hidden">
+            <div class="overlay-card card">
+                <h2>🏆 Game Over!</h2>
+                <div id="podium" class="podium"></div>
+                <div class="lobby-actions">
+                    <button id="btn-play-again" class="btn btn-big">Play Again! 🔁</button>
+                    <button id="btn-back-lobby" class="btn btn-sky">Back to Lobby</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+
+    <script src="/vendor/socket.io/socket.io.js"></script>
+    <script type="module" src="/js/main.js"></script>
+</body>
+</html>
